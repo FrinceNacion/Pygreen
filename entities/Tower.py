@@ -13,6 +13,11 @@ class TowerOptions(pygame.surface.Surface):
     def set_position(self, position):
         self.bow_frame_rect.midtop = position
 
+    def handle_event(self, event):
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if self.bow_frame_rect.collidepoint(event.pos):
+                print("Bow tower option clicked.")
+
     def draw(self, screen):
         if not self.is_open:
             return
