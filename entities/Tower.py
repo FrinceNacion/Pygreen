@@ -14,9 +14,10 @@ class TowerOptions(pygame.surface.Surface):
         self.bow_frame_rect.midtop = position
 
     def handle_event(self, event):
-        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+        if self.is_open and event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.bow_frame_rect.collidepoint(event.pos):
-                print("Bow tower option clicked.")
+                return True
+        return False
 
     def draw(self, screen):
         if not self.is_open:
@@ -47,16 +48,26 @@ class Tower(pygame.sprite.Sprite):
         self.options_surface = TowerOptions((self.rect.centerx, self.rect.bottom + 5))
 
     def handle_event(self, event):
+        if Tower.current_open_options_surface is self.options_surface:
+            if self.options_surface.handle_event(event):
+                self.image = pygame.Surface((120, 120))
+                self.image.fill((75, 225, 75))
+                self.frames = [self.image]
+                self.animation_index = 0
+                self.rect = self.image.get_rect(center=self.rect.center)
+                self.options_surface.is_open = False
+                Tower.current_open_options_surface = None
+                return
+
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.rect.collidepoint(event.pos):
-                print(f"Tower slot {self.rect.center} clicked.")
-
-                if Tower.current_open_options_surface:
-                    #Tower.current_open_options_surface.is_open = not is_open
-                    self.options_surface.is_open = not self.options_surface.is_open 
-                    print(f"Options surface is now {'open' if Tower.current_open_options_surface.is_open else 'closed'}.")
-                    
-                Tower.current_open_options_surface = self.options_surface
+                if (Tower.current_open_options_surface is not None
+                        and Tower.current_open_options_surface is not self.options_surface):
+                    Tower.current_open_options_surface.is_open = False
+                self.options_surface.is_open = not self.options_surface.is_open
+                Tower.current_open_options_surface = (
+                    self.options_surface if self.options_surface.is_open else None
+                )
 
     def set_tower_properties(self, name, damage, range, cooldown):
         self.name = name
