@@ -46,15 +46,13 @@
             "name": "Guard Tower",
             "damage": 15,
             "range": 120,
-            "cooldown": 800,
-            "position": [350, 260]
+            "cooldown": 800
         },
         {
             "name": "Archer Tower",
             "damage": 25,
             "range": 180,
-            "cooldown": 1200,
-            "position": [700, 240]
+            "cooldown": 1200
         }
     ]
 }
