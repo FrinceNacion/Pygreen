@@ -27,8 +27,11 @@ class TowerOptions(pygame.surface.Surface):
 class Tower(pygame.sprite.Sprite):
     current_open_options_surface = None
 
-    def __init__(self, slot_id, position):
+    def __init__(self, slot_id, position, tower_configs=None):
         super().__init__()
+        self.tower_configs = {
+            config["name"]: dict(config) for config in (tower_configs or [])
+        }
         self.tower_slot_assets = ["./assets/tower_slot-1.png","./assets/tower_slot-2.png"]
         self.frames = [pygame.image.load(self.tower_slot_assets[frame]).convert_alpha() for frame in range(len(self.tower_slot_assets))]
         self.animation_index = 0
@@ -50,6 +53,15 @@ class Tower(pygame.sprite.Sprite):
     def handle_event(self, event):
         if Tower.current_open_options_surface is self.options_surface:
             if self.options_surface.handle_event(event):
+                archer_config = self.tower_configs.get("Archer Tower")
+                if archer_config is None:
+                    return
+                self.set_tower_properties(
+                    name=archer_config["name"],
+                    damage=archer_config["damage"],
+                    range=archer_config["range"],
+                    cooldown=archer_config["cooldown"],
+                )
                 self.image = pygame.Surface((120, 120))
                 self.image.fill((75, 225, 75))
                 self.frames = [self.image]
