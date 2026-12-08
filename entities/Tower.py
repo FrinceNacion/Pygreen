@@ -1,28 +1,61 @@
 import pygame
+from config.constants import SCREEN_SIZE
 
 class TowerOptions(pygame.surface.Surface):
-    def __init__(self, position):
-        super().__init__((400, 200))
+    FRAME_DURATION = 60
+    MARGIN = 16
+
+    def __init__(self):
+        super().__init__((512, 128), pygame.SRCALPHA)
         self.is_open = False
+        self.opened_at = 0
+        self.frames = [
+            pygame.transform.scale(
+                pygame.image.load(
+                    f"./assets/tower frame/tower-frame{index:03}.png"
+                ).convert_alpha(),
+                self.get_size(),
+            )
+            for index in range(1, 6)
+        ]
+        self.rect = self.get_rect()
 
         self.tower_icons_assets = ["./assets/bow-frame.png"]
         self.bow_frame_img = pygame.image.load(self.tower_icons_assets[0]).convert_alpha()
-        self.bow_frame_img = pygame.transform.scale(self.bow_frame_img, (50, 50))
-        self.bow_frame_rect = self.bow_frame_img.get_rect(midtop=position)
+        self.bow_frame_img = pygame.transform.scale(self.bow_frame_img, (64, 64))
+        self.bow_frame_rect = self.bow_frame_img.get_rect()
+        self.set_position(SCREEN_SIZE)
 
-    def set_position(self, position):
-        self.bow_frame_rect.midtop = position
+    def set_position(self, screen_size):
+        self.rect.bottomleft = (self.MARGIN, screen_size[1] - self.MARGIN)
+        self.bow_frame_rect.topleft = (self.rect.x + 32, self.rect.y + 32)
+
+    def open(self):
+        self.is_open = True
+        self.opened_at = pygame.time.get_ticks()
+
+    def opening_finished(self):
+        return pygame.time.get_ticks() - self.opened_at >= (
+            len(self.frames) - 1
+        ) * self.FRAME_DURATION
 
     def handle_event(self, event):
         if self.is_open and event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            if self.bow_frame_rect.collidepoint(event.pos):
+            if self.opening_finished() and self.bow_frame_rect.collidepoint(event.pos):
                 return True
         return False
 
     def draw(self, screen):
         if not self.is_open:
             return
-        screen.blit(self.bow_frame_img, self.bow_frame_rect)
+        self.set_position(screen.get_size())
+        frame_index = min(
+            (pygame.time.get_ticks() - self.opened_at) // self.FRAME_DURATION,
+            len(self.frames) - 1,
+        )
+        screen.blit(self.frames[frame_index], self.rect)
+        if self.opening_finished():
+            screen.blit(self.bow_frame_img, self.bow_frame_rect)
 
 class Tower(pygame.sprite.Sprite):
     current_open_options_surface = None
@@ -48,14 +81,14 @@ class Tower(pygame.sprite.Sprite):
         self.rect = self.image.get_rect()
         self.rect.center = position
 
-        self.options_surface = TowerOptions((self.rect.centerx, self.rect.bottom + 5))
+        self.options_surface = TowerOptions()
 
     def handle_event(self, event):
         if Tower.current_open_options_surface is self.options_surface:
             if self.options_surface.handle_event(event):
                 archer_config = self.tower_configs.get("Archer Tower")
                 if archer_config is None:
-                    return
+                    return True
                 self.set_tower_properties(
                     name=archer_config["name"],
                     damage=archer_config["damage"],
@@ -69,17 +102,26 @@ class Tower(pygame.sprite.Sprite):
                 self.rect = self.image.get_rect(center=self.rect.center)
                 self.options_surface.is_open = False
                 Tower.current_open_options_surface = None
-                return
+                return True
+
+            if (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
+                    and self.options_surface.rect.collidepoint(event.pos)):
+                return True
 
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.rect.collidepoint(event.pos):
                 if (Tower.current_open_options_surface is not None
                         and Tower.current_open_options_surface is not self.options_surface):
                     Tower.current_open_options_surface.is_open = False
-                self.options_surface.is_open = not self.options_surface.is_open
+                if self.options_surface.is_open:
+                    self.options_surface.is_open = False
+                else:
+                    self.options_surface.open()
                 Tower.current_open_options_surface = (
                     self.options_surface if self.options_surface.is_open else None
                 )
+                return True
+        return False
 
     def set_tower_properties(self, name, damage, range, cooldown):
         self.name = name
@@ -104,7 +146,6 @@ class Tower(pygame.sprite.Sprite):
         self.image = self.frames[int(self.animation_index)]
         self.image = pygame.transform.scale(self.image, (120, 120))
         self.rect = self.image.get_rect(center=self.rect.center)
-        self.options_surface.set_position((self.rect.centerx, self.rect.bottom - 40))
 
         if self.name == 'none':
             return
