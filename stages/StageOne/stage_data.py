@@ -73,11 +73,13 @@ def get_enemies(path=None):
     return enemies
 
 def get_tower_slots():
-    """Return tower slot positions configured for this stage."""
+    """Return tower slots with this stage's available tower configurations."""
     data = load_stage_data()
     tower_slots = []
     for slot in data.get("tower_slots", []):
-        tower_slots.append(Tower(slot["id"], slot["position"]))
+        tower_slots.append(Tower(
+            slot["id"], slot["position"], tower_configs=data.get("towers", [])
+        ))
     return tower_slots
 
 
