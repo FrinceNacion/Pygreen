@@ -1,22 +1,33 @@
 import pygame
-from config.constants import SCREEN_SIZE
+from config.constants import SCREEN_SIZE, NORMAL_FRAME_DURATION, SLOW_FRAME_DURATION
 
 class TowerOptions(pygame.surface.Surface):
-    FRAME_DURATION = 60
     MARGIN = 16
+    HOVER_ANIMATION_PAUSE = 1500
 
     def __init__(self):
         super().__init__((512, 128), pygame.SRCALPHA)
         self.is_open = False
+        self.is_hovered = False
         self.opened_at = 0
+        self.highlight_animation_started_at = 0
         self.frames = [
             pygame.transform.scale(
                 pygame.image.load(
-                    f"./assets/tower frame/tower-frame{index:03}.png"
+                    f"./assets/tower_frame/tower-frame{index:03}.png"
                 ).convert_alpha(),
                 self.get_size(),
             )
             for index in range(1, 6)
+        ]
+        self.highlight_frames = [
+            pygame.transform.scale(
+                pygame.image.load(
+                    f"./assets/tower_frame_highlight/tower-frame-highlight{index:03}.png"
+                ).convert_alpha(),
+                self.get_size(),
+            )
+            for index in range(1, 7)
         ]
         self.rect = self.get_rect()
 
@@ -37,9 +48,16 @@ class TowerOptions(pygame.surface.Surface):
     def opening_finished(self):
         return pygame.time.get_ticks() - self.opened_at >= (
             len(self.frames) - 1
-        ) * self.FRAME_DURATION
-
+        ) * NORMAL_FRAME_DURATION
+    
     def handle_event(self, event):
+        if event.type == pygame.MOUSEMOTION:
+            hovered = self.is_open and self.rect.collidepoint(event.pos)
+            if hovered and not self.is_hovered:
+                self.highlight_animation_started_at = pygame.time.get_ticks()
+            self.is_hovered = hovered
+
+
         if self.is_open and event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.opening_finished() and self.bow_frame_rect.collidepoint(event.pos):
                 return True
@@ -50,12 +68,28 @@ class TowerOptions(pygame.surface.Surface):
             return
         self.set_position(screen.get_size())
         frame_index = min(
-            (pygame.time.get_ticks() - self.opened_at) // self.FRAME_DURATION,
+            (pygame.time.get_ticks() - self.opened_at) // NORMAL_FRAME_DURATION,
             len(self.frames) - 1,
         )
         screen.blit(self.frames[frame_index], self.rect)
         if self.opening_finished():
             screen.blit(self.bow_frame_img, self.bow_frame_rect)
+        if self.is_hovered:
+            now = pygame.time.get_ticks()
+            highlight_animation_duration = len(self.highlight_frames) * SLOW_FRAME_DURATION
+            cycle_duration = highlight_animation_duration + self.HOVER_ANIMATION_PAUSE
+            cycle_position = (now - self.highlight_animation_started_at) % cycle_duration
+
+            if cycle_position < highlight_animation_duration:
+                frame_highlight_index = int(cycle_position // SLOW_FRAME_DURATION)
+            else:
+                frame_highlight_index = len(self.highlight_frames) - 1
+            
+            #frame_highlight_index = (pygame.time.get_ticks() // SLOW_FRAME_DURATION) % len(self.highlight_frames)
+            screen.blit(self.highlight_frames[frame_highlight_index], self.rect)
+        else:
+            frame_highlight_index = 0
+            
 
 class Tower(pygame.sprite.Sprite):
     current_open_options_surface = None
