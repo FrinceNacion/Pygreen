@@ -26,8 +26,16 @@ class StageOne(Stage):
         if new_state:
             return new_state
 
+        active_tower = next(
+            (tower for tower in self.towers
+             if tower.options_surface is tower.current_open_options_surface),
+            None,
+        )
+        if active_tower is not None and active_tower.handle_event(event):
+            return None
         for tower in self.towers:
-            tower.handle_event(event)
+            if tower is not active_tower and tower.handle_event(event):
+                break
         return None
 
     def load_path_points(self):
@@ -46,9 +54,9 @@ class StageOne(Stage):
         self.towers.draw(self)
         self.draw_stage_buttons()
 
-        for tower in self.towers:
-            tower.show_options(self)
-
         if self.is_started:
             for enemy in self.enemies:
                 enemy.update(screen=self)
+
+        for tower in self.towers:
+            tower.show_options(self)
