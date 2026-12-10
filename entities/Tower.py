@@ -29,7 +29,18 @@ class TowerOptions(pygame.surface.Surface):
             )
             for index in range(1, 7)
         ]
+        self.x_btn_frames = [
+            pygame.transform.scale(
+                pygame.image.load(
+                    f"./assets/x_btn/X-button{index:03}.png"
+                ).convert_alpha(),
+                (64, 64),
+            )
+            for index in range (1,4)
+        ]
         self.rect = self.get_rect()
+        self.x_btn_frame_index = 0
+        self.x_btn_rect = self.x_btn_frames[self.x_btn_frame_index].get_rect()
 
         self.tower_icons_assets = ["./assets/bow-frame.png"]
         self.bow_frame_img = pygame.image.load(self.tower_icons_assets[0]).convert_alpha()
@@ -40,6 +51,7 @@ class TowerOptions(pygame.surface.Surface):
     def set_position(self, screen_size):
         self.rect.bottomleft = (self.MARGIN, screen_size[1] - self.MARGIN)
         self.bow_frame_rect.topleft = (self.rect.x + 32, self.rect.y + 32)
+        self.x_btn_rect.topleft = (self.rect.x - 25, self.rect.y - 25)
 
     def open(self):
         self.is_open = True
@@ -57,10 +69,17 @@ class TowerOptions(pygame.surface.Surface):
                 self.highlight_animation_started_at = pygame.time.get_ticks()
             self.is_hovered = hovered
 
+            x_btn_hovered = self.x_btn_rect.collidepoint(event.pos)
+            self.x_btn_frame_index = 0
+            if x_btn_hovered:
+                self.x_btn_frame_index = 1
 
         if self.is_open and event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.opening_finished() and self.bow_frame_rect.collidepoint(event.pos):
                 return True
+            if self.opening_finished() and self.x_btn_rect.collidepoint(event.pos):
+                self.x_btn_frame_index = 2
+                Tower.current_open_options_surface = None
         return False
 
     def draw(self, screen):
@@ -89,6 +108,7 @@ class TowerOptions(pygame.surface.Surface):
             screen.blit(self.highlight_frames[frame_highlight_index], self.rect)
         else:
             frame_highlight_index = 0
+        screen.blit(self.x_btn_frames[self.x_btn_frame_index], self.x_btn_rect)
             
 
 class Tower(pygame.sprite.Sprite):
