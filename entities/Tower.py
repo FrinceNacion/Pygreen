@@ -99,10 +99,16 @@ class Tower(pygame.sprite.Sprite):
         self.tower_configs = {
             config["name"]: dict(config) for config in (tower_configs or [])
         }
-        self.tower_slot_assets = ["./assets/tower_slot-1.png","./assets/tower_slot-2.png"]
-        self.frames = [pygame.image.load(self.tower_slot_assets[frame]).convert_alpha() for frame in range(len(self.tower_slot_assets))]
-        self.animation_index = 0
-        self.animation_speed = 0.1
+        self.frames =  [
+            pygame.transform.scale(
+                pygame.image.load(
+                    f"./assets/ant_hill/anthill{index:03}.png"
+                ).convert_alpha(),
+                (120, 120),
+            )
+            for index in range(1, 3)
+        ]
+        self.frame_index = 0
 
         self.name = 'none'
         self.damage = 0
@@ -110,7 +116,7 @@ class Tower(pygame.sprite.Sprite):
         self.cooldown = 0
 
         self.last_shot_time = 0
-        self.image = self.frames[self.animation_index]
+        self.image = self.frames[self.frame_index]
 
         self.rect = self.image.get_rect()
         self.rect.center = position
@@ -118,24 +124,10 @@ class Tower(pygame.sprite.Sprite):
         self.options_surface = TowerOptions()
 
     def handle_event(self, event):
+        self.frame_index = 0
         if Tower.current_open_options_surface is self.options_surface:
+            self.frame_index = 1
             if self.options_surface.handle_event(event):
-                archer_config = self.tower_configs.get("Archer Tower")
-                if archer_config is None:
-                    return True
-                self.set_tower_properties(
-                    name=archer_config["name"],
-                    damage=archer_config["damage"],
-                    range=archer_config["range"],
-                    cooldown=archer_config["cooldown"],
-                )
-                self.image = pygame.Surface((120, 120))
-                self.image.fill((75, 225, 75))
-                self.frames = [self.image]
-                self.animation_index = 0
-                self.rect = self.image.get_rect(center=self.rect.center)
-                self.options_surface.is_open = False
-                Tower.current_open_options_surface = None
                 return True
 
             if (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
@@ -173,13 +165,8 @@ class Tower(pygame.sprite.Sprite):
 
     def update(self, enemies,  *args, **kwargs):
         current_time = pygame.time.get_ticks()
-        self.animation_index += self.animation_speed
-        if self.animation_index >= len(self.frames):
-            self.animation_index = 0
-
-        self.image = self.frames[int(self.animation_index)]
-        self.image = pygame.transform.scale(self.image, (120, 120))
-        self.rect = self.image.get_rect(center=self.rect.center)
+    
+        self.image = self.frames[self.frame_index]
 
         if self.name == 'none':
             return
