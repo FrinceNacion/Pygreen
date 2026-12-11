@@ -97,8 +97,6 @@ class TowerOptions(pygame.surface.Surface):
             len(self.frames) - 1,
         )
         screen.blit(self.frames[frame_index], self.rect)
-        if self.opening_finished():
-            screen.blit(self.bow_frame_img, self.bow_frame_rect)
         if self.is_hovered:
             now = pygame.time.get_ticks()
             highlight_animation_duration = len(self.highlight_frames) * SLOW_FRAME_DURATION
@@ -114,8 +112,10 @@ class TowerOptions(pygame.surface.Surface):
             screen.blit(self.highlight_frames[frame_highlight_index], self.rect)
         else:
             frame_highlight_index = 0
-        
-        screen.blit(self.x_btn_frames[self.x_btn_frame_index], self.rect)
+
+        if self.opening_finished():
+            screen.blit(self.bow_frame_img, self.bow_frame_rect)
+            screen.blit(self.x_btn_frames[self.x_btn_frame_index], self.rect)
             
 
 class Tower(pygame.sprite.Sprite):
