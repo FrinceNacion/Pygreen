@@ -52,7 +52,7 @@ class Game:
 
         self.current_screen = self.all_screens[self.game_state_manager.get_state()]
         self.running = True
-        self.development_mode = True
+        self.development_mode = False
 
     def run(self):
         while self.running:
