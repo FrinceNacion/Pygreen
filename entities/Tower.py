@@ -49,6 +49,15 @@ class TowerOptions(pygame.surface.Surface):
             round(23 * x_scale),
             round(11 * y_scale),
         )
+        self.tower_icon_jaw_frames = [
+            pygame.transform.scale(
+                pygame.image.load(
+                    f"./assets/tower_icons/tower_icon_jaw/tower_icon_jaw{index:003}.png"
+                ).convert_alpha(),
+                (128, 128),
+            )
+            for index in range(1, 7)
+        ]
 
         self.tower_icon_background_frames = [
             pygame.transform.scale(
@@ -155,6 +164,7 @@ class TowerOptions(pygame.surface.Surface):
                 frame_index = self.tower_icon_background_frame_indexes[i]
                 frame_rect = self.tower_icon_background_rects[i]
                 screen.blit(self.tower_icon_background_frames[frame_index], frame_rect)
+                screen.blit(self.tower_icon_jaw_frames[frame_index], frame_rect)
             
 
 class Tower(pygame.sprite.Sprite):
