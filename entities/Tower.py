@@ -4,6 +4,7 @@ from config.constants import SCREEN_SIZE, NORMAL_FRAME_DURATION, SLOW_FRAME_DURA
 class TowerOptions(pygame.surface.Surface):
     MARGIN = 16
     HOVER_ANIMATION_PAUSE = 1500
+    ICON_FRAME_SPACING = 16
 
     def __init__(self):
         super().__init__((512, 128), pygame.SRCALPHA)
@@ -49,18 +50,22 @@ class TowerOptions(pygame.surface.Surface):
             round(11 * y_scale),
         )
 
-        self.jaw_tower_badge_frames = [
+        self.tower_icon_background_frames = [
             pygame.transform.scale(
                 pygame.image.load(
-                    f"./assets/tower_badges/jaw_tower/jaw_tower_badge{index:03}.png"
+                    f"./assets/tower_icon_frame/tower_icon_frame{index:003}.png"
                 ).convert_alpha(),
-                self.get_size(),
+                (128, 128),
             )
-            for index in range (1, 6)
+            for index in range(1, 7)
         ]
-        self.jaw_tower_badge_frame_index = 0
-        self.jaw_badge_display_rect = self.rect
-        self.jaw_tower_badge_rect = self.jaw_tower_badge_frames[0].get_rect()
+        self.tower_icon_background_rects = [
+            self.tower_icon_background_frames[0].get_rect()
+            for _ in range(3)
+        ]
+        self.tower_icon_background_frame_indexes = [
+            0 for _ in range(len(self.tower_icon_background_rects))
+        ]
 
         #self.tower_icons_assets = ["./assets/bow-frame.png"]
         #self.bow_frame_img = pygame.image.load(self.tower_icons_assets[0]).convert_alpha()
@@ -70,8 +75,20 @@ class TowerOptions(pygame.surface.Surface):
 
     def set_position(self, screen_size):
         self.rect.bottomleft = (self.MARGIN, screen_size[1] - self.MARGIN)
-        self.jaw_tower_badge_rect.topleft = (self.rect.x + 32, self.rect.y + 32)
         self.x_btn_rect.topright = self.rect.topright
+        frame_width = self.tower_icon_background_rects[0].width
+        frame_height = self.tower_icon_background_rects[0].height
+        row_width = (
+            len(self.tower_icon_background_rects) * frame_width
+            + (len(self.tower_icon_background_rects) - 1) * self.ICON_FRAME_SPACING
+        )
+        start_x = (self.rect.centerx - row_width // 2) - 30
+        top = self.rect.top
+        for index, frame_rect in enumerate(self.tower_icon_background_rects):
+            frame_rect.topleft = (
+                start_x + index * (frame_width + self.ICON_FRAME_SPACING),
+                top,
+            )
 
     def open(self):
         self.is_open = True
@@ -93,12 +110,6 @@ class TowerOptions(pygame.surface.Surface):
             self.x_btn_frame_index = 0
             if x_btn_hovered:
                 self.x_btn_frame_index = 1
-
-            jaw_badge_hovered = self.jaw_tower_badge_rect.collidepoint(event.pos)
-            self.jaw_tower_badge_frame_index = 0
-            if jaw_badge_hovered:
-                self.jaw_tower_badge_rect.y -= 10
-                print("hovered")
 
         if self.is_open and event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             #if self.opening_finished() and self.bow_frame_rect.collidepoint(event.pos):
@@ -133,8 +144,11 @@ class TowerOptions(pygame.surface.Surface):
             frame_highlight_index = 0
 
         if self.opening_finished():
-            screen.blit(self.jaw_tower_badge_frames[0], self.jaw_badge_display_rect)
             screen.blit(self.x_btn_frames[self.x_btn_frame_index], self.rect)
+            for i in range(len(self.tower_icon_background_rects)):
+                frame_index = self.tower_icon_background_frame_indexes[i]
+                frame_rect = self.tower_icon_background_rects[i]
+                screen.blit(self.tower_icon_background_frames[frame_index], frame_rect)
             
 
 class Tower(pygame.sprite.Sprite):
