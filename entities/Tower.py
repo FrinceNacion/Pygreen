@@ -111,6 +111,12 @@ class TowerOptions(pygame.surface.Surface):
             if x_btn_hovered:
                 self.x_btn_frame_index = 1
 
+            for index, frame_rect in enumerate(self.tower_icon_background_rects):
+                frame_hovered = frame_rect.collidepoint(event.pos)
+                self.tower_icon_background_frame_indexes[index] = 0
+                if frame_hovered:
+                    self.tower_icon_background_frame_indexes[index] = -1
+
         if self.is_open and event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             #if self.opening_finished() and self.bow_frame_rect.collidepoint(event.pos):
             #    return True
