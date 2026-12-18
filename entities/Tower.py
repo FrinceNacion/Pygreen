@@ -6,6 +6,9 @@ class TowerOptions(pygame.surface.Surface):
     HOVER_ANIMATION_PAUSE = 1500
     ICON_FRAME_SPACING = 16
 
+    JAW_TOWER_INDEX = 0
+
+
     def __init__(self):
         super().__init__((512, 128), pygame.SRCALPHA)
         self.is_open = False
@@ -127,9 +130,12 @@ class TowerOptions(pygame.surface.Surface):
                     self.tower_icon_background_frame_indexes[index] = -1
 
         if self.is_open and event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            #if self.opening_finished() and self.bow_frame_rect.collidepoint(event.pos):
-            #    return True
-            if self.opening_finished() and self.x_btn_rect.collidepoint(event.pos):
+            if not self.opening_finished():
+                return 0
+            
+            if self.tower_icon_background_rects[self.JAW_TOWER_INDEX].collidepoint(event.pos):
+                print("Jaw tower clicked")
+            if self.x_btn_rect.collidepoint(event.pos):
                 Tower.current_open_options_surface = None
         return False
 
