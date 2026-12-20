@@ -17,7 +17,7 @@ class MainMenu(pygame.Surface):
             return "farm"
         return None
 
-    def update(self):
+    def update(self, delta_time=0.0):
         pass
 
     def draw(self):
