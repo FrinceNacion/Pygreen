@@ -1,0 +1,12 @@
+{
+  "anthill_plots": [
+    {"id": "plot_1", "position": [160, 110]},
+    {"id": "plot_2", "position": [325, 260]},
+    {"id": "plot_3", "position": [510, 85]},
+    {"id": "plot_4", "position": [750, 265]},
+    {"id": "plot_5", "position": [575, 480]}
+  ],
+  "anthills": [
+    {"name": "Jaw Anthill", "growth_time": 20, "harvest_value": 10}
+  ]
+}
