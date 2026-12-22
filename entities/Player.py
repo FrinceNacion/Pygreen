@@ -25,27 +25,32 @@ class Player(Sprite):
         self.rect = self.image.get_rect(center=(150,150))
         self.position = pygame.Vector2(self.rect.topleft)
 
-    def handle_input(self, dt):
+        self.is_moving = False
+
+    def _handle_move(self, dt):
         keys = pygame.key.get_pressed()
         move_x = keys[pygame.K_d] - keys[pygame.K_a]
         move_y = keys[pygame.K_s] - keys[pygame.K_w]
-
+        
         movement = pygame.Vector2(move_x, move_y)
         if movement.length_squared() == 0:
             return False
-
+        
         if abs(move_x) > abs(move_y):
             self.direction = "east" if move_x > 0 else "west"
         else:
             self.direction = "south" if move_y > 0 else "north"
-
+        
         movement.normalize_ip()
         self.position += movement * self.speed * dt
         self.rect.topleft = round(self.position.x), round(self.position.y)
         return True
 
-    def animate(self, is_moving, dt):
-        if is_moving:
+    def handle_input(self, dt):
+        self.is_moving = self._handle_move(dt)
+
+    def animate(self, dt):
+        if self.is_moving:
             self.animation_timer += dt
             while self.animation_timer >= self.animation_speed:
                 self.animation_timer -= self.animation_speed
@@ -59,5 +64,5 @@ class Player(Sprite):
         self.image = self.animations[self.direction][self.frame_index]
 
     def update(self, delta_time, *args, **kwargs):
-        is_moving = self.handle_input(delta_time)
-        self.animate(is_moving, delta_time)
+        self.handle_input(delta_time)
+        self.animate(delta_time)
