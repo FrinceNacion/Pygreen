@@ -27,8 +27,8 @@ class Player(Sprite):
 
     def handle_input(self, dt):
         keys = pygame.key.get_pressed()
-        move_x = (keys[pygame.K_RIGHT] or keys[pygame.K_d]) - (keys[pygame.K_LEFT] or keys[pygame.K_a])
-        move_y = (keys[pygame.K_DOWN] or keys[pygame.K_s]) - (keys[pygame.K_UP] or keys[pygame.K_w])
+        move_x = keys[pygame.K_d] - keys[pygame.K_a]
+        move_y = keys[pygame.K_s] - keys[pygame.K_w]
 
         movement = pygame.Vector2(move_x, move_y)
         if movement.length_squared() == 0:
