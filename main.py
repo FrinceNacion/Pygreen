@@ -13,6 +13,7 @@ class Game:
         self.screen = pygame.display.set_mode(SCREEN_SIZE)
         pygame.display.set_caption("Anttack")
         self.clock = pygame.time.Clock()
+        self.delta = 0.0
         self.main_menu = MainMenu()
         self.farm = Farm()
         self.current_screen = self.main_menu
@@ -20,6 +21,7 @@ class Game:
 
     def run(self):
         while self.running:
+            self.delta = self.clock.tick(FPS) / 1000
             for event in pygame.event.get():
                 next_screen = self.current_screen.handle_event(event)
                 if next_screen == "farm":
@@ -29,11 +31,10 @@ class Game:
                 elif event.type == pygame.QUIT:
                     self.running = False
 
-            self.current_screen.update()
+            self.current_screen.update(self.delta)
             self.current_screen.draw()
             self.screen.blit(self.current_screen, (0, 0))
             pygame.display.flip()
-            self.clock.tick(FPS)
 
         pygame.quit()
         sys.exit()
