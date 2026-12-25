@@ -3,6 +3,7 @@ from pygame.sprite import Sprite
 from spritesheet.SpriteSheet import SpriteSheet
 
 class Player(Sprite):
+    ATTACK_COOLDOWN = 0.7
 
     def __init__(self):
         super().__init__()
@@ -29,6 +30,7 @@ class Player(Sprite):
         self.attack_direction = self.direction
         self.is_attacking = False
         self.attack_key_was_pressed = False
+        self.attack_cooldown_remaining = 0.0
 
         self.speed = 150
         self.image = self.animations[self.direction][self.frame_index]
@@ -61,10 +63,12 @@ class Player(Sprite):
 
         attack_key_pressed = keys[pygame.K_q]
         if attack_key_pressed and not self.attack_key_was_pressed:
-            self.is_attacking = True
-            self.attack_direction = self.direction
-            self.frame_index = 0
-            self.animation_timer = 0.0
+            if not self.is_attacking and self.attack_cooldown_remaining <= 0:
+                self.is_attacking = True
+                self.attack_direction = self.direction
+                self.frame_index = 0
+                self.animation_timer = 0.0
+                self.attack_cooldown_remaining = self.ATTACK_COOLDOWN
         self.attack_key_was_pressed = attack_key_pressed
 
         if keys[pygame.K_z]:
@@ -101,5 +105,8 @@ class Player(Sprite):
         self.image = self.animations[self.direction][self.frame_index]
 
     def update(self, delta_time, *args, **kwargs):
+        self.attack_cooldown_remaining = max(
+            0.0, self.attack_cooldown_remaining - delta_time
+        )
         self.handle_input(delta_time)
         self.animate(delta_time)
