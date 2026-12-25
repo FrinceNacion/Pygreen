@@ -7,6 +7,7 @@ class Player(Sprite):
     def __init__(self):
         super().__init__()
         walk_spritesheet = SpriteSheet("./assets/Player_walk_SPRITESHEET.png")
+        attack_spritesheet = SpriteSheet("./assets/Player_attack_SPRITESHEET.png")
 
         self.animations = {
             "south": walk_spritesheet.get_row(row=0, num_frames=2, size=32, scale=5),
@@ -14,11 +15,20 @@ class Player(Sprite):
             "east": walk_spritesheet.get_row(row=2, num_frames=2, size=32, scale=5),
             "north": walk_spritesheet.get_row(row=3, num_frames=2, size=32, scale=5),
         }
+        self.attack_animations = {
+            "south": attack_spritesheet.get_row(row=0, num_frames=2, size=32, scale=5),
+            "west": attack_spritesheet.get_row(row=1, num_frames=2, size=32, scale=5),
+            "east": attack_spritesheet.get_row(row=2, num_frames=2, size=32, scale=5),
+            "north": attack_spritesheet.get_row(row=3, num_frames=2, size=32, scale=5),
+        }
 
         self.frame_index = 0
         self.animation_timer = 0.0
         self.animation_speed = 0.15
         self.direction = "south"
+        self.attack_direction = self.direction
+        self.is_attacking = False
+        self.attack_key_was_pressed = False
 
         self.speed = 150
         self.image = self.animations[self.direction][self.frame_index]
@@ -27,8 +37,7 @@ class Player(Sprite):
 
         self.is_moving = False
 
-    def _handle_move(self, dt):
-        keys = pygame.key.get_pressed()
+    def _handle_move(self, keys, dt):
         move_x = keys[pygame.K_d] - keys[pygame.K_a]
         move_y = keys[pygame.K_s] - keys[pygame.K_w]
         
@@ -47,9 +56,37 @@ class Player(Sprite):
         return True
 
     def handle_input(self, dt):
-        self.is_moving = self._handle_move(dt)
+        keys = pygame.key.get_pressed()
+        self.is_moving = self._handle_move(keys, dt)
+
+        attack_key_pressed = keys[pygame.K_q]
+        if attack_key_pressed and not self.attack_key_was_pressed:
+            self.is_attacking = True
+            self.attack_direction = self.direction
+            self.frame_index = 0
+            self.animation_timer = 0.0
+        self.attack_key_was_pressed = attack_key_pressed
+
+        if keys[pygame.K_z]:
+            pass # Interact
 
     def animate(self, dt):
+        if self.is_attacking:
+            self.animation_timer += dt
+            attack_frames = self.attack_animations[self.attack_direction]
+            while self.animation_timer >= self.animation_speed:
+                self.animation_timer -= self.animation_speed
+                self.frame_index += 1
+                if self.frame_index >= len(attack_frames):
+                    self.is_attacking = False
+                    self.frame_index = 0
+                    self.animation_timer = 0.0
+                    break
+
+            if self.is_attacking:
+                self.image = attack_frames[self.frame_index]
+                return
+
         if self.is_moving:
             self.animation_timer += dt
             while self.animation_timer >= self.animation_speed:
