@@ -11,7 +11,7 @@ class Farm(pygame.Surface):
     def __init__(self):
         super().__init__(SCREEN_SIZE)
         self.background = pygame.transform.scale(
-            pygame.image.load("./assets/farm_map.png").convert(), SCREEN_SIZE
+            pygame.image.load("./assets/map.png").convert(), SCREEN_SIZE
         )
         self.back_button = pygame.Rect(SCREEN_SIZE[0] - 130, 18, 110, 40)
         self.font = pygame.font.Font(None, 24)
