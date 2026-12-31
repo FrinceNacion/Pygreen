@@ -9,18 +9,19 @@ class Player(Sprite):
         super().__init__()
         walk_spritesheet = SpriteSheet("./assets/Player_walk_SPRITESHEET.png")
         attack_spritesheet = SpriteSheet("./assets/Player_attack_SPRITESHEET.png")
+        self.scale = 3
 
         self.animations = {
-            "south": walk_spritesheet.get_row(row=0, num_frames=2, size=32, scale=5),
-            "west": walk_spritesheet.get_row(row=1, num_frames=2, size=32, scale=5),
-            "east": walk_spritesheet.get_row(row=2, num_frames=2, size=32, scale=5),
-            "north": walk_spritesheet.get_row(row=3, num_frames=2, size=32, scale=5),
+            "south": walk_spritesheet.get_row(row=0, num_frames=2, size=32, scale=self.scale),
+            "west": walk_spritesheet.get_row(row=1, num_frames=2, size=32, scale=self.scale),
+            "east": walk_spritesheet.get_row(row=2, num_frames=2, size=32, scale=self.scale),
+            "north": walk_spritesheet.get_row(row=3, num_frames=2, size=32, scale=self.scale),
         }
         self.attack_animations = {
-            "south": attack_spritesheet.get_row(row=0, num_frames=2, size=32, scale=5),
-            "west": attack_spritesheet.get_row(row=1, num_frames=2, size=32, scale=5),
-            "east": attack_spritesheet.get_row(row=2, num_frames=2, size=32, scale=5),
-            "north": attack_spritesheet.get_row(row=3, num_frames=2, size=32, scale=5),
+            "south": attack_spritesheet.get_row(row=0, num_frames=2, size=32, scale=self.scale),
+            "west": attack_spritesheet.get_row(row=1, num_frames=2, size=32, scale=self.scale),
+            "east": attack_spritesheet.get_row(row=2, num_frames=2, size=32, scale=self.scale),
+            "north": attack_spritesheet.get_row(row=3, num_frames=2, size=32, scale=self.scale),
         }
 
         self.frame_index = 0
